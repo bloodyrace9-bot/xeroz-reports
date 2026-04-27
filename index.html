@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Report Bot - Жалобы на доксинг</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+            min-height: 100vh;
+            color: #e0e0e0;
+        }
+
+        /* Контейнер */
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+            padding-bottom: 100px;
+        }
+
+        /* Карточки */
+        .card {
+            background: rgba(30, 35, 60, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Заголовок */
+        .header {
+            text-align: center;
+            padding: 20px 0 10px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .header p {
+            color: #a0a0b0;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        /* Кнопки */
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            text-decoration: none;
+            margin-bottom: 12px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(245, 87, 108, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #e0e0e0;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #667eea;
+            color: #667eea;
+        }
+
+        .btn-outline:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        /* Сетка кнопок */
+        .button-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .button-grid .btn {
+            margin-bottom: 0;
+        }
+
+        /* Инпуты */
+        .input-group {
+            margin-bottom: 16px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #b0b0c0;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(20, 25, 45, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #e0e0e0;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        /* Статус */
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background: rgba(72, 187, 120, 0.2);
+            color: #48bb78;
+            border: 1px solid #48bb78;
+        }
+
+        .status-inactive {
+            background: rgba(245, 87, 108, 0.2);
+            color: #f5576c;
+            border: 1px solid #f5576c;
+        }
+
+        /* Прогресс бар */
+        .progress-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        /* Уведомления */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: 14px;
+            z-index: 1000;
+            animation: slideUp 0.3s ease;
+            white-space: nowrap;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        /* Табы */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            background: rgba(20, 25, 45, 0.8);
+            padding: 6px;
+            border-radius: 20px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            background: transparent;
+            border: none;
+            color: #a0a0b0;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .tab.active {
+            background: rgba(102, 126, 234, 0.3);
+            color: #667eea;
+        }
+
+        /* Список */
+        .list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: rgba(20, 25, 45, 0.6);
+            border-radius: 12px;
+            margin-bottom: 8px;
+        }
+
+        .list-item-info {
+            font-size: 13px;
+            color: #b0b0c0;
+        }
+
+        /* Анимации */
+        .hidden {
+            display: none;
+        }
+
+        /* Статистика */
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .stat-card {
+            background: rgba(20, 25, 45, 0.8);
+            border-radius: 16px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #a0a0b0;
+            margin-top: 4px;
+        }
+
+        /* Пользовательский блок */
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .avatar {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        /* Модальное окно */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .modal-content {
+            background: #1a1f3a;
+            border-radius: 24px;
+            padding: 24px;
+            max-width: 90%;
+            width: 320px;
+            text-align: center;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .modal-buttons .btn {
+            margin-bottom: 0;
+        }
+
+        /* Адаптив */
+        @media (max-width: 480px) {
+            .container {
+                padding: 16px;
+            }
+            
+            .button-grid {
+                gap: 8px;
+            }
+            
+            .stats {
+                gap: 8px;
+            }
+            
+            .toast {
+                white-space: normal;
+                text-align: center;
+                max-width: 90%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Шапка -->
+        <div class="header">
+            <h1>🛡️ Report Bot</h1>
+            <p>Жалобы на доксинг ботов</p>
+        </div>
+
+        <!-- Главное меню -->
+        <div id="mainMenu">
+            <div class="card">
+                <div class="button-grid">
+                    <button class="btn btn-primary" onclick="showReportForm()">✉️ REPORT</button>
+                    <button class="btn btn-secondary" onclick="showAccount()">👤 ACCOUNT</button>
+                </div>
+                <div class="button-grid">
+                    <button class="btn btn-secondary" onclick="showQueue()">📊 ОЧЕРЕДЬ</button>
+                    <button class="btn btn-secondary" onclick="showHelp()">ℹ️ HELP</button>
+                </div>
+            </div>
+
+            <!-- Статистика -->
+            <div class="card">
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-number" id="queueCount">0</div>
+                        <div class="stat-label">В очереди</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="activeCount">0</div>
+                        <div class="stat-label">Активных атак</div>
+                    </div>
+                </div>
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalReports">0</div>
+                        <div class="stat-label">Всего жалоб</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="completedReports">0</div>
+                        <div class="stat-label">Выполнено</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Последние жалобы -->
+            <div class="card">
+                <h3 style="margin-bottom: 12px;">📋 Последние жалобы</h3>
+                <div id="recentReports">
+                    <div class="list-item">
+                        <span>Нет жалоб</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Форма отправки жалобы -->
+        <div id="reportForm" class="hidden">
+            <div class="card">
+                <h2 style="margin-bottom: 20px;">✉️ Отправка жалобы</h2>
+                <div class="input-group">
+                    <label>🤖 Username бота</label>
+                    <input type="text" id="botUsername" placeholder="@example_bot" autocomplete="off">
+                    <small style="color: #888; display: block; margin-top: 5px;">Username должен заканчиваться на "bot"</small>
+                </div>
+                <div class="input-group">
+                    <label>📋 Причина жалобы</label>
+                    <select id="reportReason">
+                        <option value="doxxing" selected>🔐 Распространение информации (доксинг)</option>
+                    </select>
+                </div>
+                <div class="button-grid">
+                    <button class="btn btn-primary" onclick="submitReport()">🚀 Отправить жалобу</button>
+                    <button class="btn btn-secondary" onclick="showMainMenu()">◀️ Назад</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Аккаунт -->
+        <div id="accountInfo" class="hidden">
+            <div class="card">
+                <div class="user-info">
+                    <div class="avatar" id="userAvatar">👤</div>
+                    <div>
+                        <div id="userName" style="font-weight: 600;">Загрузка...</div>
+                        <div style="font-size: 12px; color: #888;" id="userId"></div>
+                    </div>
+                </div>
+                <div class="stats" style="margin-top: 0;">
+                    <div class="stat-card">
+                        <div class="stat-number" id="userReportsCount">0</div>
+                        <div class="stat-label">Отправлено жалоб</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="userCooldown">0</div>
+                        <div class="stat-label">Кулдаун (сек)</div>
+                    </div>
+                </div>
+                <button class="btn btn-secondary" onclick="showMainMenu()">◀️ Назад</button>
+            </div>
+        </div>
+
+        <!-- Очередь -->
+        <div id="queueInfo" class="hidden">
+            <div class="card">
+                <h2 style="margin-bottom: 12px;">📊 Очередь жалоб</h2>
+                <div id="queueList">
+                    <div class="list-item">
+                        <span>Очередь пуста</span>
+                    </div>
+                </div>
+                <div class="progress-bar" style="margin-top: 16px;">
+                    <div class="progress-fill" id="queueProgress" style="width: 0%;"></div>
+                </div>
+                <button class="btn btn-secondary" onclick="showMainMenu()">◀️ Назад</button>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom: 12px;">⚡ Активные атаки</h3>
+                <div id="activeAttacksList">
+                    <div class="list-item">
+                        <span>Нет активных атак</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Помощь -->
+        <div id="helpInfo" class="hidden">
+            <div class="card">
+                <h2 style="margin-bottom: 16px;">ℹ️ О системе</h2>
+                <p style="margin-bottom: 16px; line-height: 1.6;">
+                    <strong>Как это работает?</strong><br>
+                    Система отправляет массовые жалобы на ботов, распространяющих личную информацию (доксинг).
+                </p>
+                <p style="margin-bottom: 16px; line-height: 1.6;">
+                    <strong>📋 Причина жалобы:</strong><br>
+                    Открытый доксинг: прописка, паспортные данные, номера телефонов, ИИН, родственники, кредитная история.
+                </p>
+                <p style="margin-bottom: 16px; line-height: 1.6;">
+                    <strong>⏱️ Ограничения:</strong><br>
+                    Кулдаун между жалобами: 60 секунд
+                </p>
+                <p style="margin-bottom: 16px; line-height: 1.6;">
+                    <strong>🛡️ Вайт-лист:</strong><br>
+                    Некоторые боты защищены от жалоб.
+                </p>
+                <button class="btn btn-secondary" onclick="showMainMenu()">◀️ Назад</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== ХРАНИЛИЩЕ ДАННЫХ ====================
+        let userData = {
+            id: null,
+            name: null,
+            reports: [],
+            lastReportTime: 0,
+            cooldown: 60
+        };
+
+        let queue = [];
+        let activeAttacks = {};
+        let totalReportsSent = 0;
+        let completedReports = 0;
+
+        // Вайт-лист защищённых ботов
+        const WHITELIST_BOTS = ['botnetsixma_bot', 'botnetsixma_bot', 'botnetsixma_bot'];
+
+        // ==================== ИНИЦИАЛИЗАЦИЯ ====================
+        function init() {
+            // Генерируем или получаем ID пользователя
+            let userId = localStorage.getItem('userId');
+            if (!userId) {
+                userId = 'user_' + Math.random().toString(36).substr(2, 9);
+                localStorage.setItem('userId', userId);
+            }
+            
+            let userName = localStorage.getItem('userName');
+            if (!userName) {
+                userName = 'Пользователь';
+                localStorage.setItem('userName', userName);
+            }
+            
+            userData.id = userId;
+            userData.name = userName;
+            
+            // Загружаем историю жалоб
+            let savedReports = localStorage.getItem('userReports');
+            if (savedReports) {
+                userData.reports = JSON.parse(savedReports);
+                totalReportsSent = userData.reports.length;
+                completedReports = userData.reports.filter(r => r.status === 'completed').length;
+            }
+            
+            let savedLastReport = localStorage.getItem('lastReportTime');
+            if (savedLastReport) {
+                userData.lastReportTime = parseInt(savedLastReport);
+            }
+            
+            // Загружаем очередь
+            let savedQueue = localStorage.getItem('reportQueue');
+            if (savedQueue) {
+                queue = JSON.parse(savedQueue);
+            }
+            
+            // Загружаем активные атаки
+            let savedAttacks = localStorage.getItem('activeAttacks');
+            if (savedAttacks) {
+                activeAttacks = JSON.parse(savedAttacks);
+            }
+            
+            updateUserDisplay();
+            updateStats();
+            updateQueueDisplay();
+            
+            // Запускаем обработку очереди
+            startQueueProcessor();
+            
+            // Обновляем статистику каждую секунду
+            setInterval(() => {
+                updateStats();
+                updateQueueDisplay();
+                checkCooldown();
+            }, 1000);
+        }
+        
+        // ==================== UI ФУНКЦИИ ====================
+        function showMainMenu() {
+            document.getElementById('mainMenu').classList.remove('hidden');
+            document.getElementById('reportForm').classList.add('hidden');
+            document.getElementById('accountInfo').classList.add('hidden');
+            document.getElementById('queueInfo').classList.add('hidden');
+            document.getElementById('helpInfo').classList.add('hidden');
+            updateStats();
+            updateQueueDisplay();
+        }
+        
+        function showReportForm() {
+            document.getElementById('mainMenu').classList.add('hidden');
+            document.getElementById('reportForm').classList.remove('hidden');
+            document.getElementById('botUsername').value = '';
+        }
+        
+        function showAccount() {
+            document.getElementById('mainMenu').classList.add('hidden');
+            document.getElementById('accountInfo').classList.remove('hidden');
+            updateUserDisplay();
+        }
+        
+        function showQueue() {
+            document.getElementById('mainMenu').classList.add('hidden');
+            document.getElementById('queueInfo').classList.remove('hidden');
+            updateQueueDisplay();
+        }
+        
+        function showHelp() {
+            document.getElementById('mainMenu').classList.add('hidden');
+            document.getElementById('reportForm').classList.add('hidden');
+            document.getElementById('accountInfo').classList.add('hidden');
+            document.getElementById('queueInfo').classList.add('hidden');
+            document.getElementById('helpInfo').classList.remove('hidden');
+        }
+        
+        function showToast(message, isError = false) {
+            let toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            toast.style.background = isError ? 'rgba(245, 87, 108, 0.9)' : 'rgba(0, 0, 0, 0.9)';
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+        
+        function updateUserDisplay() {
+            document.getElementById('userName').textContent = userData.name;
+            document.getElementById('userId').textContent = `ID: ${userData.id}`;
+            
+            let userReportsCount = userData.reports.length;
+            document.getElementById('userReportsCount').textContent = userReportsCount;
+            
+            let remainingCooldown = getRemainingCooldown();
+            document.getElementById('userCooldown').textContent = remainingCooldown > 0 ? remainingCooldown : 0;
+        }
+        
+        function updateStats() {
+            document.getElementById('queueCount').textContent = queue.length;
+            document.getElementById('activeCount').textContent = Object.keys(activeAttacks).length;
+            document.getElementById('totalReports').textContent = totalReportsSent;
+            document.getElementById('completedReports').textContent = completedReports;
+            
+            if (queue.length > 0) {
+                let progress = (completedReports / Math.max(totalReportsSent, 1)) * 100;
+                document.getElementById('queueProgress').style.width = Math.min(progress, 100) + '%';
+            } else {
+                document.getElementById('queueProgress').style.width = '0%';
+            }
+        }
+        
+        function updateQueueDisplay() {
+            let queueListDiv = document.getElementById('queueList');
+            if (queue.length === 0) {
+                queueListDiv.innerHTML = '<div class="list-item"><span>📭 Очередь пуста</span></div>';
+            } else {
+                queueListDiv.innerHTML = queue.map((item, index) => `
+                    <div class="list-item">
+                        <span>${index + 1}. @${item.bot}</span>
+                        <span class="list-item-info">${new Date(item.time).toLocaleTimeString()}</span>
+                    </div>
+                `).join('');
+            }
+            
+            let attacksDiv = document.getElementById('activeAttacksList');
+            let attacks = Object.entries(activeAttacks);
+            if (attacks.length === 0) {
+                attacksDiv.innerHTML = '<div class="list-item"><span>⚡ Нет активных атак</span></div>';
+            } else {
+                attacksDiv.innerHTML = attacks.map(([bot, data]) => {
+                    let elapsed = Math.floor((Date.now() - data.startTime) / 1000);
+                    return `
+                        <div class="list-item">
+                            <span>🎯 @${bot}</span>
+                            <span class="list-item-info">${elapsed} сек</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+        
+        function getRemainingCooldown() {
+            let timePassed = (Date.now() - userData.lastReportTime) / 1000;
+            let remaining = Math.max(0, userData.cooldown - timePassed);
+            return Math.ceil(remaining);
+        }
+        
+        function checkCooldown() {
+            let cooldownElement = document.getElementById('userCooldown');
+            if (cooldownElement) {
+                let remaining = getRemainingCooldown();
+                cooldownElement.textContent = remaining;
+            }
+        }
+        
+        function isBotWhitelisted(botUsername) {
+            let cleanUsername = botUsername.toLowerCase().replace('@', '');
+            return WHITELIST_BOTS.some(w => w.toLowerCase() === cleanUsername);
+        }
+        
+        function generateSessionId() {
+            return Math.random().toString(36).substr(2, 10);
+        }
+        
+        async function submitReport() {
+            let botUsername = document.getElementById('botUsername').value.trim();
+            
+            if (!botUsername) {
+                showToast('❌ Введите username бота!', true);
+                return;
+            }
+            
+            botUsername = botUsername.toLowerCase().replace('@', '');
+            
+            if (!botUsername.endsWith('bot')) {
+                showToast('❌ Username должен заканчиваться на "bot"!', true);
+                return;
+            }
+            
+            if (isBotWhitelisted(botUsername)) {
+                showToast(`❌ Бот @${botUsername} находится в защищённом списке!`, true);
+                return;
+            }
+            
+            let remainingCooldown = getRemainingCooldown();
+            if (remainingCooldown > 0) {
+                showToast(`⏳ Подождите ${remainingCooldown} секунд перед следующей жалобой!`, true);
+                return;
+            }
+            
+            const reportItem = {
+                id: generateSessionId(),
+                bot: botUsername,
+                time: Date.now(),
+                status: 'pending',
+                reason: 'Доксинг'
+            };
+            
+            queue.push(reportItem);
+            saveQueue();
+            
+            userData.reports.push({
+                id: reportItem.id,
+                bot: botUsername,
+                time: Date.now(),
+                status: 'pending'
+            });
+            userData.lastReportTime = Date.now();
+            
+            localStorage.setItem('userReports', JSON.stringify(userData.reports));
+            localStorage.setItem('lastReportTime', userData.lastReportTime);
+            
+            totalReportsSent++;
+            saveStats();
+            
+            showToast(`✅ Жалоба на @${botUsername} добавлена в очередь! Позиция: ${queue.length}`);
+            
+            // Отправляем реальный запрос на сервер
+            try {
+                const response = await fetch('/api/report', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        bot: botUsername,
+                        user_id: userData.id,
+                        report_id: reportItem.id
+                    })
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    console.log('Жалоба отправлена на сервер');
+                }
+            } catch (error) {
+                console.error('Ошибка отправки на сервер:', error);
+            }
+            
+            updateUserDisplay();
+            updateStats();
+            updateQueueDisplay();
+            
+            document.getElementById('botUsername').value = '';
+            showMainMenu();
+        }
+        
+        async function processQueue() {
+            if (queue.length === 0) return;
+            
+            let nextReport = queue[0];
+            
+            if (activeAttacks[nextReport.bot]) {
+                return;
+            }
+            
+            queue.shift();
+            saveQueue();
+            
+            activeAttacks[nextReport.bot] = {
+                startTime: Date.now(),
+                reportId: nextReport.id
+            };
+            saveActiveAttacks();
+            
+            updateStats();
+            updateQueueDisplay();
+            
+            // Отправляем реальную жалобу на сервер для выполнения
+            try {
+                const response = await fetch('/api/execute_report', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        bot: nextReport.bot,
+                        report_id: nextReport.id,
+                        user_id: userData.id
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    setTimeout(() => {
+                        delete activeAttacks[nextReport.bot];
+                        saveActiveAttacks();
+                        
+                        let userReport = userData.reports.find(r => r.id === nextReport.id);
+                        if (userReport) {
+                            userReport.status = 'completed';
+                            userReport.completedAt = Date.now();
+                            localStorage.setItem('userReports', JSON.stringify(userData.reports));
+                        }
+                        
+                        completedReports++;
+                        saveStats();
+                        
+                        updateStats();
+                        updateQueueDisplay();
+                        
+                        showToast(`✅ Атака на @${nextReport.bot} завершена! Отправлено жалоб: ${result.reports_sent || 0}`);
+                    }, 2000);
+                } else {
+                    showToast(`❌ Ошибка: ${result.error}`, true);
+                    delete activeAttacks[nextReport.bot];
+                    saveActiveAttacks();
+                    updateStats();
+                    updateQueueDisplay();
+                }
+            } catch (error) {
+                console.error('Ошибка выполнения жалобы:', error);
+                showToast(`❌ Ошибка соединения с сервером`, true);
+                delete activeAttacks[nextReport.bot];
+                saveActiveAttacks();
+                updateStats();
+                updateQueueDisplay();
+            }
+        }
+        
+        function startQueueProcessor() {
+            setInterval(() => {
+                processQueue();
+            }, 5000);
+        }
+        
+        function saveQueue() {
+            localStorage.setItem('reportQueue', JSON.stringify(queue));
+        }
+        
+        function saveActiveAttacks() {
+            localStorage.setItem('activeAttacks', JSON.stringify(activeAttacks));
+        }
+        
+        function saveStats() {
+            localStorage.setItem('totalReportsSent', totalReportsSent);
+            localStorage.setItem('completedReports', completedReports);
+        }
+        
+        function loadStats() {
+            let savedTotal = localStorage.getItem('totalReportsSent');
+            if (savedTotal) totalReportsSent = parseInt(savedTotal);
+            
+            let savedCompleted = localStorage.getItem('completedReports');
+            if (savedCompleted) completedReports = parseInt(savedCompleted);
+        }
+        
+        function updateRecentReports() {
+            let recentDiv = document.getElementById('recentReports');
+            let recentReports = [...userData.reports].reverse().slice(0, 5);
+            
+            if (recentReports.length === 0) {
+                recentDiv.innerHTML = '<div class="list-item"><span>Нет жалоб</span></div>';
+                return;
+            }
+            
+            recentDiv.innerHTML = recentReports.map(report => {
+                let date = new Date(report.time);
+                let timeStr = `${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+                let statusIcon = report.status === 'completed' ? '✅' : '⏳';
+                return `
+                    <div class="list-item">
+                        <span>${statusIcon} @${report.bot}</span>
+                        <span class="list-item-info">${timeStr}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        let originalUpdateStats = updateStats;
+        updateStats = function() {
+            originalUpdateStats();
+            updateRecentReports();
+        };
+        
+        function cleanupStuckAttacks() {
+            let now = Date.now();
+            let changed = false;
+            
+            for (let [bot, data] of Object.entries(activeAttacks)) {
+                if (now - data.startTime > 120000) {
+                    delete activeAttacks[bot];
+                    changed = true;
+                }
+            }
+            
+            if (changed) {
+                saveActiveAttacks();
+                updateStats();
+                updateQueueDisplay();
+            }
+        }
+        
+        function init() {
+            let userId = localStorage.getItem('userId');
+            if (!userId) {
+                userId = 'user_' + Math.random().toString(36).substr(2, 9);
+                localStorage.setItem('userId', userId);
+            }
+            
+            let userName = localStorage.getItem('userName');
+            if (!userName) {
+                userName = 'Пользователь';
+                localStorage.setItem('userName', userName);
+            }
+            
+            userData.id = userId;
+            userData.name = userName;
+            
+            let savedReports = localStorage.getItem('userReports');
+            if (savedReports) {
+                userData.reports = JSON.parse(savedReports);
+                totalReportsSent = userData.reports.length;
+                completedReports = userData.reports.filter(r => r.status === 'completed').length;
+            }
+            
+            let savedLastReport = localStorage.getItem('lastReportTime');
+            if (savedLastReport) {
+                userData.lastReportTime = parseInt(savedLastReport);
+            }
+            
+            let savedQueue = localStorage.getItem('reportQueue');
+            if (savedQueue) {
+                queue = JSON.parse(savedQueue);
+            }
+            
+            let savedAttacks = localStorage.getItem('activeAttacks');
+            if (savedAttacks) {
+                activeAttacks = JSON.parse(savedAttacks);
+            }
+            
+            updateUserDisplay();
+            updateStats();
+            updateQueueDisplay();
+            
+            startQueueProcessor();
+            
+            setInterval(() => {
+                updateStats();
+                updateQueueDisplay();
+                checkCooldown();
+            }, 1000);
+            
+            setInterval(() => cleanupStuckAttacks(), 30000);
+        }
+        
+        loadStats();
+        init();
+        
+        setInterval(() => {
+            localStorage.setItem('userReports', JSON.stringify(userData.reports));
+            localStorage.setItem('lastReportTime', userData.lastReportTime);
+        }, 5000);
+    </script>
+</body>
+</html>
